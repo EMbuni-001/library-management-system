@@ -29,8 +29,8 @@ export class AuthService {
         email: dto.email,
         password: hashedPassword,
         name: dto.name,
-        // Use plain string 'PATRON' since schema defines role as String, not an enum
-        role: dto.role || 'PATRON',
+        // MUST be a plain string to match your schema
+        role: dto.role || 'PATRON', 
       },
     });
 

@@ -27,9 +27,9 @@ export class BooksController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.booksService.findOne(Number(id));
-  }
+findOne(@Param('id', ParseIntPipe) id: number) {
+  return this.booksService.findOne(id);
+}
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)

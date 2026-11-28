@@ -13,7 +13,7 @@ export declare class UsersController {
             };
             id: number;
             rating: number;
-            comment: string | null;
+            comment: string;
         }[];
     }>;
 }

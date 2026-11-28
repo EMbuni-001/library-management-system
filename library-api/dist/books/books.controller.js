@@ -29,7 +29,7 @@ let BooksController = class BooksController {
         return this.booksService.findAll(genreId, search, page ? Number(page) : 1, limit ? Number(limit) : 20);
     }
     findOne(id) {
-        return this.booksService.findOne(Number(id));
+        return this.booksService.findOne(id);
     }
     create(createBookDto) {
         return this.booksService.create(createBookDto);
@@ -54,9 +54,9 @@ __decorate([
 ], BooksController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)(':id'),
-    __param(0, (0, common_1.Param)('id')),
+    __param(0, (0, common_1.Param)('id', ParseIntPipe)),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", void 0)
 ], BooksController.prototype, "findOne", null);
 __decorate([

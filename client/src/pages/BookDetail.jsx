@@ -8,9 +8,10 @@ import RequestToBorrowButton from '../components/RequestToBorrowButton';
 import Breadcrumb from '../components/Breadcrumb';
 import { useRecentlyViewed } from '../context/RecentlyViewedContext';
 
+// Safely converts any rating value to a number between 0 and 5.
+// Prevents crashes if the backend returns a string or null.
 function renderStars(rating) {
   const stars = [];
-  // Safely parse the rating to a number, defaulting to 0 if invalid
   const numericRating = Number(rating) || 0;
 
   for (let i = 1; i <= 5; i++) {
@@ -40,33 +41,36 @@ function BookDetail() {
     let active = true;
 
     async function fetchBook() {
-      setLoading(true);
-      setError(null);
+  setLoading(true);
+  setError(null);
 
-      try {
-        const response = await api.get(`/books/${id}`);
-
-        if (active) {
-          setBook(response.data);
-          // Track this book as recently viewed (Week 4 enhancement)
-          addRecentlyViewed({
-            id: response.data.id,
-            title: response.data.title,
-            author: response.data.author,
-            coverImage: response.data.coverImage,
-          });
-        }
-      } catch (err) {
-        if (active) {
-          setError('Could not load this book. It may have been removed.');
-          setBook(null);
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
+  try {
+    console.log('Fetching book with ID:', id);
+    const response = await api.get(`/books/${id}`);
+    
+    console.log('Response status:', response.status);
+    console.log('Response data:', response.data);
+    
+    if (active) {
+      if (!response.data || Object.keys(response.data).length === 0) {
+        setError('No book data received from server.');
+        setBook(null);
+      } else {
+        setBook(response.data);
       }
     }
+  } catch (err) {
+    console.error('Error fetching book:', err);
+    if (active) {
+      setError('Could not load this book. It may have been removed.');
+      setBook(null);
+    }
+  } finally {
+    if (active) {
+      setLoading(false);
+    }
+  }
+}
 
     fetchBook();
 
@@ -104,14 +108,15 @@ function BookDetail() {
     );
   }
 
-  // Prevent duplicate reviews from rendering (defensive programming)
+  // Defensive filter: prevents duplicate reviews from rendering
+  // if the backend ever returns the same review twice.
   const uniqueReviews = book.reviews.filter(
     (review, index, self) => index === self.findIndex((r) => r.id === review.id)
   );
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
-      {/* Restored Breadcrumb Navigation */}
+      {/* Breadcrumb Navigation (Week 4 enhancement) */}
       <Breadcrumb
         items={[
           { label: 'Home', href: '/' },
@@ -147,10 +152,18 @@ function BookDetail() {
           </div>
           <div>
             <dt className="text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500">
+              Total copies
+            </dt>
+            <dd className="mt-1 text-sm text-slate-800 dark:text-slate-200">
+              {book.totalCopies}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500">
               Availability
             </dt>
             <dd className="mt-1">
-              {/* New Week 5 Feature */}
+              {/* Availability Indicator (Week 5 enhancement) */}
               <AvailabilityIndicator
                 availableCopies={book.availableCopies || 0}
                 totalCopies={book.totalCopies || 0}
@@ -165,9 +178,10 @@ function BookDetail() {
           </p>
         )}
 
+        {/* Action Buttons: Reading List + Borrow Request */}
         <div className="mt-8 flex flex-wrap gap-3">
           <AddToReadingListButton book={book} className="w-full sm:w-auto" />
-          {/* New Week 5 Feature */}
+          {/* Request to Borrow Button (Week 5 enhancement) */}
           <RequestToBorrowButton book={book} />
         </div>
 
@@ -198,7 +212,6 @@ function BookDetail() {
             </ul>
           </section>
         ) : (
-          // Restored Empty State for Reviews
           <section className="mt-10 border-t border-slate-100 dark:border-slate-700 pt-6 text-center">
             <p className="text-sm text-slate-500 dark:text-slate-400">
               No reviews yet. Be the first to share your thoughts!

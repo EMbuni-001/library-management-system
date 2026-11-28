@@ -44,17 +44,22 @@ export class BooksService {
   }
 
   async findOne(id: number) {
-    const book = await this.prisma.book.findUnique({
-      where: { id },
-      include: { genre: true, reviews: true },
-    });
+  const book = await this.prisma.book.findUnique({
+    where: { id },
+    include: {
+      genre: true,
+      reviews: {
+        include: { user: true },
+      },
+    },
+  });
 
-    if (!book) {
-      throw new NotFoundException(`Book with ID ${id} not found`);
-    }
-
-    return book;
+  if (!book) {
+    throw new NotFoundException(`Book with ID ${id} not found`);
   }
+
+  return book;
+}
 
   create(createBookDto: CreateBookDto) {
     return this.prisma.book.create({

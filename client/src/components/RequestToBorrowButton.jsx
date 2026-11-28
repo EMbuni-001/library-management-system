@@ -1,14 +1,42 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
 function RequestToBorrowButton({ book, className = '' }) {
   const [loading, setLoading] = useState(false);
-  const [requested, setRequested] = useState(false);
+  const [hasRequested, setHasRequested] = useState(false);
+  const [checking, setChecking] = useState(true);
   const { isAuthenticated } = useAuth();
   const { addToast } = useToast();
+
+  // Check if user already has an active borrow request for this book
+  useEffect(() => {
+    if (!isAuthenticated || !book?.id) {
+      setChecking(false);
+      return;
+    }
+
+    async function checkBorrowStatus() {
+      try {
+        const response = await api.get('/borrow-requests/my');
+        const hasActive = response.data.some(
+          (req) =>
+            req.bookId === book.id &&
+            ['REQUESTED', 'APPROVED', 'BORROWED', 'OVERDUE'].includes(req.status)
+        );
+        setHasRequested(hasActive);
+      } catch (error) {
+        // If we can't fetch, assume no active request
+        setHasRequested(false);
+      } finally {
+        setChecking(false);
+      }
+    }
+
+    checkBorrowStatus();
+  }, [isAuthenticated, book?.id]);
 
   if (!isAuthenticated) {
     return null;
@@ -20,10 +48,11 @@ function RequestToBorrowButton({ book, className = '' }) {
     setLoading(true);
     try {
       await api.post('/borrow-requests', { bookId: book.id });
-      setRequested(true);
+      setHasRequested(true);
       addToast(`Request submitted for "${book.title}"`, 'success');
     } catch (error) {
-      const message = error.response?.data?.message || 'Failed to submit request';
+      const message =
+        error.response?.data?.message || 'Failed to submit request';
       addToast(message, 'error');
     } finally {
       setLoading(false);
@@ -43,7 +72,20 @@ function RequestToBorrowButton({ book, className = '' }) {
     'border-slate-300 bg-slate-100 text-slate-500 cursor-not-allowed dark:border-slate-600 dark:bg-slate-700 dark:text-slate-400';
 
   const isAvailable = book.availableCopies > 0;
-  const buttonStyles = requested
+
+  if (checking) {
+    return (
+      <button
+        type="button"
+        disabled
+        className={`${base} ${unavailableStyles} ${className}`}
+      >
+        Checking...
+      </button>
+    );
+  }
+
+  const buttonStyles = hasRequested
     ? requestedStyles
     : isAvailable
     ? availableStyles
@@ -53,9 +95,9 @@ function RequestToBorrowButton({ book, className = '' }) {
     <button
       type="button"
       onClick={handleRequest}
-      disabled={loading || requested || !isAvailable}
+      disabled={loading || hasRequested || !isAvailable}
       aria-label={
-        requested
+        hasRequested
           ? `Request already submitted for ${book.title}`
           : `Request to borrow ${book.title}`
       }
@@ -86,7 +128,7 @@ function RequestToBorrowButton({ book, className = '' }) {
           </svg>
           Submitting...
         </>
-      ) : requested ? (
+      ) : hasRequested ? (
         <>
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -101,7 +143,7 @@ function RequestToBorrowButton({ book, className = '' }) {
               clipRule="evenodd"
             />
           </svg>
-          Requested
+          Already Requested
         </>
       ) : isAvailable ? (
         <>

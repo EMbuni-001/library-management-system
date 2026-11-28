@@ -7,15 +7,15 @@ export declare class BooksController {
     findAll(genreId?: string, search?: string, page?: string, limit?: string): Promise<{
         data: ({
             genre: {
-                name: string;
                 id: number;
+                name: string;
             };
             reviews: {
                 id: number;
                 rating: number;
-                comment: string | null;
-                userId: number;
+                comment: string;
                 bookId: number;
+                userId: number;
                 createdAt: Date;
             }[];
         } & {
@@ -36,19 +36,27 @@ export declare class BooksController {
             totalPages: number;
         };
     }>;
-    findOne(id: string): Promise<{
+    findOne(id: number): Promise<{
         genre: {
-            name: string;
             id: number;
+            name: string;
         };
-        reviews: {
+        reviews: ({
+            user: {
+                id: number;
+                name: string | null;
+                email: string;
+                password: string;
+                role: string;
+            };
+        } & {
             id: number;
             rating: number;
-            comment: string | null;
-            userId: number;
+            comment: string;
             bookId: number;
+            userId: number;
             createdAt: Date;
-        }[];
+        })[];
     } & {
         id: number;
         title: string;

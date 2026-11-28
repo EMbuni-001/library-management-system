@@ -4,11 +4,20 @@ import { Link } from 'react-router-dom';
 import api from '../utils/api';
 import BookCard from './BookCard';
 
+const BOOKS_PER_PAGE = 50;
+
 function BookGrid({ genreId, search, sortBy }) {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [totalCount, setTotalCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalBooks, setTotalBooks] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+
+  useEffect(() => {
+    // Reset to page 1 when filters change
+    setCurrentPage(1);
+  }, [genreId, search, sortBy]);
 
   useEffect(() => {
     let active = true;
@@ -18,21 +27,25 @@ function BookGrid({ genreId, search, sortBy }) {
       setError(null);
 
       try {
-        const params = { limit: 50 };
+        const params = {
+          limit: BOOKS_PER_PAGE,
+          page: currentPage,
+        };
 
-        if (genreId) {
-          params.genreId = genreId;
-        }
-        if (search) {
-          params.search = search;
-        }
+        if (genreId) params.genreId = genreId;
+        if (search) params.search = search;
 
         const response = await api.get('/books', { params });
 
+        // Handle both wrapped and unwrapped responses
         const payload = response.data?.data ?? response.data;
         const list = Array.isArray(payload) ? [...payload] : [];
-        const total = response.data?.meta?.total ?? list.length;
 
+        // Get total count from meta or calculate from response
+        const total = response.data?.meta?.total ?? list.length;
+        const pages = response.data?.meta?.totalPages ?? Math.ceil(total / BOOKS_PER_PAGE);
+
+        // Apply client-side sorting if needed
         if (sortBy === 'title') {
           list.sort((a, b) => String(a.title).localeCompare(String(b.title)));
         } else if (sortBy === 'author') {
@@ -41,13 +54,15 @@ function BookGrid({ genreId, search, sortBy }) {
 
         if (active) {
           setBooks(list);
-          setTotalCount(total);
+          setTotalBooks(total);
+          setTotalPages(pages);
         }
       } catch (err) {
         if (active) {
           setError('Could not load books right now. Please try again shortly.');
           setBooks([]);
-          setTotalCount(0);
+          setTotalBooks(0);
+          setTotalPages(0);
         }
       } finally {
         if (active) {
@@ -61,9 +76,18 @@ function BookGrid({ genreId, search, sortBy }) {
     return () => {
       active = false;
     };
-  }, [genreId, search, sortBy]);
+  }, [genreId, search, sortBy, currentPage]);
 
-  // Build a description of active filters for the count display
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    // Scroll to top of grid
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const startBook = (currentPage - 1) * BOOKS_PER_PAGE + 1;
+  const endBook = Math.min(currentPage * BOOKS_PER_PAGE, totalBooks);
+
+  // Build filter description for display
   const filterDescription = [
     search ? `for "${search}"` : '',
     genreId ? 'in selected genre' : '',
@@ -73,14 +97,12 @@ function BookGrid({ genreId, search, sortBy }) {
 
   return (
     <section aria-label="Book results">
-      {!loading && !error && (
+      {/* Results count and pagination info */}
+      {!loading && !error && totalBooks > 0 && (
         <div className="mb-4 flex items-center justify-between">
           <p className="text-sm text-slate-600 dark:text-slate-400" aria-live="polite">
-            {totalCount === 0
-              ? 'No books found'
-              : `Showing ${books.length} of ${totalCount} book${totalCount > 1 ? 's' : ''}${
-                  filterDescription ? ` ${filterDescription}` : ''
-                }`}
+            Showing {startBook}–{endBook} of {totalBooks} book{totalBooks !== 1 ? 's' : ''}
+            {filterDescription ? ` ${filterDescription}` : ''}
           </p>
         </div>
       )}
@@ -130,11 +152,40 @@ function BookGrid({ genreId, search, sortBy }) {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {books.map((book) => (
-            <BookCard key={book.id} book={book} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {books.map((book) => (
+              <BookCard key={book.id} book={book} />
+            ))}
+          </div>
+
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div className="mt-8 flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="rounded-md border border-slate-300 dark:border-slate-600 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+              >
+                Previous
+              </button>
+
+              <span className="px-4 py-2 text-sm text-slate-600 dark:text-slate-400">
+                Page {currentPage} of {totalPages}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="rounded-md border border-slate-300 dark:border-slate-600 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </>
       )}
     </section>
   );

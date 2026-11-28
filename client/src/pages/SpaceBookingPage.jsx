@@ -2,13 +2,14 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import api from '../utils/api';
 
 const SPACES = [
-  { id: '1', name: 'Room A', detail: '4 seats, whiteboard' },
-  { id: '2', name: 'Room B', detail: '6 seats, screen sharing' },
-  { id: '3', name: 'Quiet Study Booth 1', detail: '1 seat, silent zone' },
-  { id: '4', name: 'Quiet Study Booth 2', detail: '1 seat, silent zone' },
-  { id: '5', name: 'Group Discussion Pod', detail: '8 seats, projector' },
+  { id: 1, name: 'Room A', detail: '4 seats, whiteboard' },
+  { id: 2, name: 'Room B', detail: '6 seats, screen sharing' },
+  { id: 3, name: 'Quiet Study Booth 1', detail: '1 seat, silent zone' },
+  { id: 4, name: 'Quiet Study Booth 2', detail: '1 seat, silent zone' },
+  { id: 5, name: 'Group Discussion Pod', detail: '8 seats, projector' },
 ];
 
 const MIN_DURATION_MINUTES = 30;
@@ -43,18 +44,15 @@ function formatDateDDMMYYYY(isoDate) {
 function SpaceBookingPage() {
   const { user } = useAuth();
   const { addToast } = useToast();
-  
   const [form, setForm] = useState({
     spaceId: '',
     date: '',
     startTime: '',
     endTime: '',
   });
-  
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
-
   const today = getLocalToday();
 
   const handleChange = (e) => {
@@ -66,7 +64,6 @@ function SpaceBookingPage() {
 
   const validate = () => {
     const errors = {};
-
     if (!form.spaceId) errors.spaceId = 'Please select a study space.';
     if (!form.date) errors.date = 'Please select a date.';
     if (!form.startTime) errors.startTime = 'Please select a start time.';
@@ -79,7 +76,6 @@ function SpaceBookingPage() {
     if (form.startTime && form.endTime) {
       const start = toMinutes(form.startTime);
       const end = toMinutes(form.endTime);
-
       if (end <= start) {
         errors.endTime = 'End time must be after start time.';
       } else if (end - start < MIN_DURATION_MINUTES) {
@@ -100,9 +96,8 @@ function SpaceBookingPage() {
     return errors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
     const errors = validate();
     setFieldErrors(errors);
 
@@ -113,8 +108,19 @@ function SpaceBookingPage() {
 
     setSubmitting(true);
 
-    setTimeout(() => {
-      const selectedSpace = SPACES.find((space) => space.id === form.spaceId);
+    try {
+      // Convert spaceId from string to number for the API
+      const payload = {
+        spaceId: parseInt(form.spaceId, 10),
+        date: form.date,
+        startTime: form.startTime,
+        endTime: form.endTime,
+      };
+
+      const response = await api.post('/bookings', payload);
+      const booking = response.data;
+
+      const selectedSpace = SPACES.find((space) => space.id === parseInt(form.spaceId, 10));
       const duration = toMinutes(form.endTime) - toMinutes(form.startTime);
 
       setConfirmation({
@@ -125,11 +131,14 @@ function SpaceBookingPage() {
         duration: formatDuration(duration),
       });
 
-      addToast('Booking request captured successfully!', 'success');
-      
+      addToast('Booking confirmed successfully!', 'success');
       setForm({ spaceId: '', date: '', startTime: '', endTime: '' });
+    } catch (error) {
+      const message = error.response?.data?.message || 'Failed to create booking. Please try again.';
+      addToast(message, 'error');
+    } finally {
       setSubmitting(false);
-    }, 600);
+    }
   };
 
   const inputBase = 'w-full px-3 py-2 border rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-colors duration-200';
@@ -145,7 +154,7 @@ function SpaceBookingPage() {
           Book a Study Space
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
-          Reserve a room or booth for up to 5 hours. Bookings are confirmed by the library team.
+          Reserve a room or booth for up to 5 hours.
         </p>
 
         {user && (
@@ -157,7 +166,7 @@ function SpaceBookingPage() {
         {confirmation && (
           <div className="mb-6 p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-md">
             <h2 className="text-base font-semibold text-emerald-800 dark:text-emerald-300 mb-2">
-              Booking Request Captured
+              Booking Confirmed
             </h2>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-emerald-900 dark:text-emerald-200">
               <dt className="font-medium">Space:</dt><dd>{confirmation.spaceName}</dd>
@@ -227,7 +236,6 @@ function SpaceBookingPage() {
                 <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.startTime}</p>
               )}
             </div>
-
             <div>
               <label htmlFor="endTime" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                 End Time

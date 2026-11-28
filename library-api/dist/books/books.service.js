@@ -50,7 +50,12 @@ let BooksService = class BooksService {
     async findOne(id) {
         const book = await this.prisma.book.findUnique({
             where: { id },
-            include: { genre: true, reviews: true },
+            include: {
+                genre: true,
+                reviews: {
+                    include: { user: true },
+                },
+            },
         });
         if (!book) {
             throw new common_1.NotFoundException(`Book with ID ${id} not found`);

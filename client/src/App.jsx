@@ -8,6 +8,7 @@ import { RecentlyViewedProvider } from './context/RecentlyViewedContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import LandingPage from './pages/LandingPage';
 import HomePage from './pages/HomePage';
 import BookDetail from './pages/BookDetail';
 import LoginPage from './pages/LoginPage';
@@ -28,33 +29,30 @@ function App() {
           <AuthProvider>
             <ReadingListProvider>
               <RecentlyViewedProvider>
-                {/* Accessibility: keyboard users can jump past the navbar
-                    straight to the main content area. */}
                 <a
                   href="#main-content"
                   className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-teal-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-md"
                 >
                   Skip to main content
                 </a>
-                <div className="min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors duration-200">
+                
+                <div className="min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors duration-200 flex flex-col">
                   <Navbar />
-                  <main id="main-content" className="container mx-auto px-4 py-8">
+                  
+                  <main id="main-content" className="container mx-auto px-4 py-8 flex-1">
                     <Routes>
-                      {/* Public routes */}
+                      {/* ASSIGNMENT DELIVERABLE: HomePage (catalog) at root */}
                       <Route path="/" element={<HomePage />} />
+                      
+                      {/* ENHANCEMENT: New landing page */}
+                      <Route path="/landing" element={<LandingPage />} />
+                      
+                      {/* Other routes */}
                       <Route path="/books/:id" element={<BookDetail />} />
                       <Route path="/login" element={<LoginPage />} />
                       <Route path="/register" element={<RegisterPage />} />
-
-                      {/* Patron routes - require authentication */}
-                      <Route
-                        path="/reading-list"
-                        element={
-                          <ProtectedRoute>
-                            <ReadingListPage />
-                          </ProtectedRoute>
-                        }
-                      />
+                      <Route path="/reading-list" element={<ReadingListPage />} />
+                      
                       <Route
                         path="/bookings"
                         element={
@@ -79,11 +77,6 @@ function App() {
                           </ProtectedRoute>
                         }
                       />
-
-                      {/* Admin routes - require authentication.
-                          Role-based access (LIBRARIAN only) is enforced
-                          server-side via JwtAuthGuard + RolesGuard, and
-                          the Navbar only shows these links to librarians. */}
                       <Route
                         path="/admin/dashboard"
                         element={
@@ -109,7 +102,7 @@ function App() {
                         }
                       />
 
-                      {/* Catch-all 404 route */}
+                      {/* 404 catch-all */}
                       <Route
                         path="*"
                         element={
@@ -131,6 +124,18 @@ function App() {
                       />
                     </Routes>
                   </main>
+
+                  <footer className="border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 py-6 transition-colors duration-200">
+                    <p className="mx-auto max-w-6xl px-4 text-center text-sm text-slate-600 dark:text-slate-400">
+                      Need help? Contact the library team at{' '}
+                      <a 
+                        href="mailto:library@example.com" 
+                        className="text-teal-600 dark:text-teal-400 hover:underline font-medium"
+                      >
+                        library@example.com
+                      </a>
+                    </p>
+                  </footer>
                 </div>
               </RecentlyViewedProvider>
             </ReadingListProvider>

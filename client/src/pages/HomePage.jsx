@@ -10,7 +10,13 @@ function HomePage() {
   const [genreId, setGenreId] = useState('');
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('');
-  const { recentlyViewed } = useRecentlyViewed();
+  const { recentlyViewed, clearRecentlyViewed } = useRecentlyViewed();
+
+  const handleClearClick = () => {
+    if (window.confirm('Are you sure you want to clear your recently viewed books?')) {
+      clearRecentlyViewed();
+    }
+  };
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
@@ -29,17 +35,13 @@ function HomePage() {
             <h2 className="text-lg font-semibold text-teal-700 dark:text-teal-400">
               Recently viewed
             </h2>
-            <Link
-              to="/"
-              className="text-sm text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 hover:underline underline-offset-2 transition-colors duration-200"
-              onClick={(e) => {
-                // Allow clicking to scroll to top but not navigate away
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+            <button
+              type="button"
+              onClick={handleClearClick}
+              className="text-sm text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 hover:underline underline-offset-2 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded"
             >
               Clear
-            </Link>
+            </button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
             {recentlyViewed.map((book) => (
@@ -64,14 +66,12 @@ function HomePage() {
         <div className="lg:col-span-2">
           <SearchBar onSearch={setSearch} />
         </div>
-
         <div>
           <label htmlFor="genre-filter" className="sr-only">
             Filter by genre
           </label>
           <GenreFilter value={genreId} onChange={setGenreId} />
         </div>
-
         <div>
           <label htmlFor="sort-control" className="sr-only">
             Sort books

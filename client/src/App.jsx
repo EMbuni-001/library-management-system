@@ -41,10 +41,10 @@ function App() {
                   
                   <main id="main-content" className="container mx-auto px-4 py-8 flex-1">
                     <Routes>
-                      {/* ASSIGNMENT DELIVERABLE: HomePage (catalog) at root */}
+                      {/* ASSIGNMENT DELIVERABLE: HomePage (catalog) at root, also serves as Home */}
                       <Route path="/" element={<HomePage />} />
                       
-                      {/* ENHANCEMENT: New landing page */}
+                      {/* ENHANCEMENT: Dedicated landing page with hero, carousel, and quick actions */}
                       <Route path="/landing" element={<LandingPage />} />
                       
                       {/* Other routes */}
@@ -117,7 +117,7 @@ function App() {
                               href="/"
                               className="bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600 text-white font-medium py-2 px-4 rounded-md transition-colors duration-200 inline-block"
                             >
-                              Return home
+                              Return to catalog
                             </a>
                           </div>
                         }
@@ -125,6 +125,7 @@ function App() {
                     </Routes>
                   </main>
 
+                  {/* Global Footer */}
                   <footer className="border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 py-6 transition-colors duration-200">
                     <p className="mx-auto max-w-6xl px-4 text-center text-sm text-slate-600 dark:text-slate-400">
                       Need help? Contact the library team at{' '}

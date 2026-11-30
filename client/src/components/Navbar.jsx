@@ -127,8 +127,7 @@ function Navbar() {
 
   const navLinks = (
     <>
-      {/* ASSIGNMENT DELIVERABLE: Catalog link to / */}
-      <NavLink to="/" className={linkClasses}>
+      <NavLink to="/" className={linkClasses} end>
         Catalog
       </NavLink>
       <NavLink to="/reading-list" className={linkClasses}>
@@ -443,7 +442,7 @@ function Navbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur transition-colors duration-200 dark:border-slate-700 dark:bg-slate-800/90">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        {/* Logo links to landing page */}
+        {/* Logo links EXCLUSIVELY to the enhanced Landing Page */}
         <Link
           to="/landing"
           className="text-base font-semibold tracking-tight text-teal-700 transition-colors duration-200 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300 sm:text-lg"

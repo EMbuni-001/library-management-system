@@ -7,8 +7,8 @@ export declare class BooksService {
     findAll(genreId?: string, search?: string, page?: number, limit?: number): Promise<{
         data: ({
             genre: {
-                id: number;
                 name: string;
+                id: number;
             };
             reviews: {
                 id: number;
@@ -38,16 +38,16 @@ export declare class BooksService {
     }>;
     findOne(id: number): Promise<{
         genre: {
-            id: number;
             name: string;
+            id: number;
         };
         reviews: ({
             user: {
-                id: number;
-                name: string | null;
                 email: string;
                 password: string;
+                name: string | null;
                 role: string;
+                id: number;
             };
         } & {
             id: number;

@@ -26,19 +26,19 @@ let BooksController = class BooksController {
         this.booksService = booksService;
     }
     findAll(genreId, search, page, limit) {
-        return this.booksService.findAll(genreId, search, page ? Number(page) : 1, limit ? Number(limit) : 20);
+        return this.booksService.findAll(genreId, search, page ? Number(page) : 1, limit ? Number(limit) : 50);
     }
     findOne(id) {
         return this.booksService.findOne(id);
     }
-    create(createBookDto) {
-        return this.booksService.create(createBookDto);
+    create(dto) {
+        return this.booksService.create(dto);
     }
-    update(id, updateBookDto) {
-        return this.booksService.update(Number(id), updateBookDto);
+    update(id, dto) {
+        return this.booksService.update(id, dto);
     }
     remove(id) {
-        return this.booksService.remove(Number(id));
+        return this.booksService.remove(id);
     }
 };
 exports.BooksController = BooksController;
@@ -54,7 +54,7 @@ __decorate([
 ], BooksController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)(':id'),
-    __param(0, (0, common_1.Param)('id', ParseIntPipe)),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", void 0)
@@ -72,19 +72,19 @@ __decorate([
     (0, common_1.Patch)(':id'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)('LIBRARIAN'),
-    __param(0, (0, common_1.Param)('id')),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, update_book_dto_1.UpdateBookDto]),
+    __metadata("design:paramtypes", [Number, update_book_dto_1.UpdateBookDto]),
     __metadata("design:returntype", void 0)
 ], BooksController.prototype, "update", null);
 __decorate([
     (0, common_1.Delete)(':id'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)('LIBRARIAN'),
-    __param(0, (0, common_1.Param)('id')),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", void 0)
 ], BooksController.prototype, "remove", null);
 exports.BooksController = BooksController = __decorate([

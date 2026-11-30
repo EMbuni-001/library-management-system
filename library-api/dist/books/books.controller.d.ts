@@ -68,7 +68,7 @@ export declare class BooksController {
         availableCopies: number;
         genreId: number;
     }>;
-    create(createBookDto: CreateBookDto): import(".prisma/client").Prisma.Prisma__BookClient<{
+    create(dto: CreateBookDto): import(".prisma/client").Prisma.Prisma__BookClient<{
         id: number;
         title: string;
         author: string;
@@ -79,7 +79,7 @@ export declare class BooksController {
         availableCopies: number;
         genreId: number;
     }, never, import("@prisma/client/runtime/library").DefaultArgs>;
-    update(id: string, updateBookDto: UpdateBookDto): import(".prisma/client").Prisma.Prisma__BookClient<{
+    update(id: number, dto: UpdateBookDto): import(".prisma/client").Prisma.Prisma__BookClient<{
         id: number;
         title: string;
         author: string;
@@ -90,7 +90,7 @@ export declare class BooksController {
         availableCopies: number;
         genreId: number;
     }, never, import("@prisma/client/runtime/library").DefaultArgs>;
-    remove(id: string): import(".prisma/client").Prisma.Prisma__BookClient<{
+    remove(id: number): import(".prisma/client").Prisma.Prisma__BookClient<{
         id: number;
         title: string;
         author: string;
